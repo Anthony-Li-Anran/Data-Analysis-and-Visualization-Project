@@ -1,0 +1,31 @@
+% ============================================================================
+% preamble.tex —— 标准中文学术报告导言区（符合一般高校课程报告与答辩规范）
+% ============================================================================
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[numbers, sort&compress]{natbib}
+\usepackage[hidelinks, bookmarksnumbered=true]{hyperref}
+
+% 西文与数字字体：优先 Times New Roman（跨平台无该字体时自动回退）
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+
+% 一级标题左对齐（与二级、三级数字标题统一）
+\ctexset{section={format+=\raggedright}}
+
+% 统一页码居中于页脚，行距约 1.5 倍（小四 12pt 对应 ~19.5pt）
+\pagestyle{plain}
+\linespread{1.35}
+\renewcommand{\arraystretch}{1.2}
+
+% 图表路径（直接引用各模块目录，无需重复拷贝图片）
+\graphicspath{
+  {assets/}
+  {../ai-chip-cost-anran/figures/}
+  {../ai-data-center-pipeline/figures/}
+  {../ai-power-and-computing/figures/}
+}

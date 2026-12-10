@@ -16,3 +16,21 @@ __pycache__/
 .ipynb_checkpoints/
 *.pyc
 .venv/
+
+# ---- LaTeX 编译临时产物（保留源码，不污染 Git 历史）----
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+report/main.pdf
+report/_preview/

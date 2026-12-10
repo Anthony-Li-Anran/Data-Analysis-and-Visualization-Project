@@ -1,0 +1,48 @@
+% ============================================================================
+% main.tex —— 《数据分析与可视化》课程综合项目报告主文件（极简标准框架）
+% 编译方式（在 report/ 目录下）：latexmk -xelatex main.tex
+% ============================================================================
+\documentclass[a4paper, UTF8, zihao=-4]{ctexart}
+
+\input{preamble}
+
+\title{AI 算力扩张的真实兑现\\{\large ——《数据分析与可视化》课程综合项目研究报告}}
+\author{
+  李安然（学号）\quad
+  冯君豪（学号）\quad
+  陈永翾（学号）\\[4pt]
+  {\small 上海财经大学统计与数据科学学院 \quad 授课教师：冯兴东}
+}
+\date{2026 年 12 月}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  % TODO：全组定稿后填写执行摘要（约 300--500 字）
+  \par\medskip
+  \noindent\textbf{关键词：}AI 算力；芯片成本；数据中心管线；电力需求与能效
+\end{abstract}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% ---- 正文章节（每人独立编辑对应 .tex 文件）----
+\input{sections/01_data_and_caliber}
+\input{sections/02_chip_cost}
+\input{sections/03_dc_pipeline}
+\input{sections/04_power_efficiency}
+\input{sections/05_synthesis}
+
+% ---- 参考文献 ----
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+% ---- 附录（含复算索引与 AI 协作披露）----
+\clearpage
+\appendix
+\input{sections/06_appendix}
+
+\end{document}
