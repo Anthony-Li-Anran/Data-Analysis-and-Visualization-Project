@@ -14,6 +14,14 @@
 % 西文与数字字体：优先 Times New Roman（跨平台无该字体时自动回退）
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
 
+% Windows 下使用静态中文字体，兼容编辑器的 PDF 字体嵌入器。
+% 其他环境保留 ctex 的平台字体配置。
+\IfFontExistsTF{SimSun}{%
+  \IfFontExistsTF{SimHei}
+    {\setCJKmainfont[BoldFont=SimHei]{SimSun}\setCJKsansfont{SimHei}}
+    {\setCJKmainfont{SimSun}}%
+}{}
+
 % 一级标题左对齐（与二级、三级数字标题统一）
 \ctexset{section={format+=\raggedright}}
 
