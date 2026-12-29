@@ -1,68 +1,69 @@
-# -*- coding: utf-8 -*-
-"""建设状态分类——单一来源。
-
-04_stages.py 与 06_audit.py 都从这里导入，避免两处规则漂移
-（曾经一次出现 04 判 19 土建 + 2 前期、06 判 20 土建 + 1 前期的不一致）。
-
-粗分类（4 档，可完全由数据推出）：
-    已投运（达产） / 部分投运 / 在建 / 前期
-细分类（5 档，需要读状态文本）：
-    在建（土建阶段） / 在建（机电安装）
-"""
+"""按历史容量和施工记录划分站点阶段。"""
 import re
 
-H100 = "H100 equivalents"
-ITMW = "IT power (MW)"
-OPS = "Buildings operational"
+import pandas as pd
 
-# 施工类关键词（出现即视为已开工）
-BUILD_KW = ["construct", "foundation", "steel", "roof", "shell", "chiller",
+from _paths import REVIEW
+from _pipeline import H100, ITMW, OPS, SITE
+
+NO_PLAN = "已投运（无后续排期）"
+PARTIAL = "部分投运"
+BUILD = "在建"
+EARLY = "前期/土地平整"
+MEP = "在建（机电安装）"
+CIVIL = "在建（土建阶段）"
+BUILD_KW = ("construct", "foundation", "steel", "roof", "shell", "chiller",
             "cooling", "generator", "building", "permit", "land clearing",
-            "excavat", "concrete", "grading", "earthwork", "pad"]
-
-# 只有场地准备、尚未进入建筑本体的描述
-EARLY_RE = re.compile(
-    r"^\s*land clearing|land clearing begins|land clearing continues|"
-    r"first signs of development|land clearing has begun|land clearing for",
-    re.I)
-
-# 机电安装/调试证据（比"土建"更靠后一档）
-MEP_KW = ["chiller", "cooling tower", "cooling install", "cooling looks complete",
-          "cooling is at an advanced stage", "installing cooling",
-          "generator install", "generators are", "backup generator",
-          "rooftop unit", "fit-out", "commissioning", "energized",
-          "power equipment", "substation"]
+            "excavat", "concrete", "grading", "earthwork", "pad")
+EARLY_RE = re.compile(r"^\s*land clearing|first signs of development", re.I)
 
 
-def classify(act, plan):
-    """4 档粗分类（纯数值优先，文本仅用于区分'在建'与'前期'）。"""
-    if len(act) == 0:
-        return "无观测"
-    a = act[H100].max()
-    if a > 0:
-        return "已投运（达产）" if a >= 0.999 * plan else "部分投运"
-    if act[ITMW].max() > 0 or act[OPS].max() > 0:
-        return "在建（已有机电/建筑）"
-    last = str(act["Construction status"].iloc[-1]).lower()
-    if any(k in last for k in BUILD_KW) and not EARLY_RE.search(last):
-        return "在建（土建阶段）"
-    return "前期/土地平整"
+def keywords(text):
+    return "|".join(k for k in BUILD_KW if k in str(text).lower())
 
 
-def classify_fine(act, plan):
-    """5 档细分类：把'在建'拆成土建与机电安装两档。"""
-    coarse = classify(act, plan)
-    if coarse != "在建（土建阶段）":
-        return coarse
-    text = str(act["Construction status"].iloc[-1]).lower()
-    if any(k in text for k in MEP_KW):
-        return "在建（机电安装）"
-    return "在建（土建阶段）"
+def classify(hist, plan):
+    """hist 按日期升序，文本只用于零投运站的粗分。"""
+    actual = hist[H100].max()
+    if actual > 0:
+        return PARTIAL if actual < plan else NO_PLAN
+    text = str(hist["Construction status"].iloc[-1])
+    if hist[ITMW].max() > 0 or hist[OPS].max() > 0:
+        return BUILD
+    if EARLY_RE.search(text):
+        return EARLY
+    if keywords(text):
+        return BUILD
+    raise ValueError("建设状态需核查：" + hist[SITE].iloc[-1])
 
 
-def mep_evidence(act):
-    """返回命中的机电安装关键词，便于人工复核。"""
-    if len(act) == 0:
-        return ""
-    text = str(act["Construction status"].iloc[-1]).lower()
-    return "|".join([k for k in MEP_KW if k in text])
+def review_stages(tl, site, review_path=REVIEW):
+    hist = tl[~tl["is_projection"]].sort_values("Date")
+    plans = site.set_index("site")["planned_h100e"]
+    stages = {name: classify(rows, plans[name]) for name, rows in hist.groupby(SITE)}
+    review = pd.read_csv(review_path).set_index("site")
+    zero = set(site.loc[~site["is_operational"], "site"])
+    if (not review.index.is_unique or set(review.index) != zero
+            or not review["manual_stage"].isin([MEP, CIVIL, EARLY]).all()):
+        raise ValueError("判读表须恰好覆盖全部零投运站点，且阶段标签有效")
+    out = site.rename(columns={"realization": "delivery"}).copy()
+    out["has_projection"] = out["n_obs_projected"] > 0
+    out["stage"] = out["site"].map(stages)
+    out["stage_refined"] = out["site"].map(review["manual_stage"]).fillna(out["stage"])
+    out["owner_clean"] = (out["owner"].str.replace(r"\s*#\w+", "", regex=True)
+                          .str.strip().fillna("未披露").replace("SpaceXAI", "xAI/SpaceX"))
+    return out, review
+
+
+def capacities(site, key):
+    groups = site.groupby(key)
+    result = groups.agg(站点数=("site", "size"), 承诺容量_M=("planned_h100e", "sum"),
+                        已投运_M=("actual_h100e", "sum"))
+    result[["承诺容量_M", "已投运_M"]] /= 1e6
+    if key == "owner_clean":
+        result["兑现率"] = result["已投运_M"] / result["承诺容量_M"]
+        return result.sort_values("承诺容量_M", ascending=False).reset_index()
+    result["观察跨度中位月"] = groups["span_months"].median()
+    result["容量占比"] = result["承诺容量_M"] / result["承诺容量_M"].sum()
+    order = [NO_PLAN, PARTIAL, BUILD, MEP, CIVIL, EARLY]
+    return result.loc[[s for s in order if s in result.index]].reset_index()

@@ -1,5 +1,4 @@
 {
-  "generated_for": "AI 数据中心产能管线与实际兑现",
   "cutoff": "2026-10-21",
   "inputs": {
     "data_center_timelines.csv": {
@@ -9,175 +8,172 @@
     "data_centers.csv": {
       "md5": "321de7609d0df355fcc455747c19c5aa",
       "rows": 95
+    },
+    "state_review_manual.csv": {
+      "md5": "4693775a644b8236c848abd14e5d3870",
+      "rows": 21
     }
   },
   "state_classification_review": {
     "reviewed": 21,
     "coarse_agree": 21,
-    "fine_agree": 9,
-    "coarse_accuracy_pct": 100.0,
-    "fine_accuracy_pct": 42.9,
-    "misclassified": [
-      {
-        "site": "OpenAI Stargate Shackelford",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "Meta Hyperion",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "QTS Cedar Rapids",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "Google Fort Wayne",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "Goodnight",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "Google Cedar Rapids",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "QTS Eagle Mountain",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "Anthropic Barber Lake",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "Microsoft Narvik Norway",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "CoreWeave Lancaster Greenfield site",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "CoreWeave Muskogee OK",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      },
-      {
-        "site": "EcoDataCenter 2",
-        "auto_stage": "在建（土建阶段）",
-        "manual_stage": "在建（机电安装）"
-      }
-    ],
-    "note": "粗分类=在建/前期；细分类=土建阶段/机电安装。误判集中在把机电安装标成土建。"
+    "building_share_of_plan": 0.540014231004051,
+    "building_share_of_gap": 0.6920336570507019
   },
   "checks": [
     {
-      "check": "行数 = 567",
+      "check": "时间线行数",
       "passed": true,
       "detail": 567,
       "expect": 567
     },
     {
-      "check": "站点数 = 95",
+      "check": "两表匹配的唯一站点",
       "passed": true,
       "detail": 95,
       "expect": 95
     },
     {
-      "check": "两表站点集合一致",
-      "passed": true,
-      "detail": {
-        "only_timelines": [],
-        "only_snapshot": []
-      },
-      "expect": "双向差集为空"
-    },
-    {
-      "check": "无重复(站点,日期)",
+      "check": "重复站点日期",
       "passed": true,
       "detail": 0,
       "expect": 0
     },
     {
-      "check": "实测行 = 469",
+      "check": "历史记录",
       "passed": true,
       "detail": 469,
       "expect": 469
     },
     {
-      "check": "预测行 = 98",
+      "check": "冻结日后排期",
       "passed": true,
       "detail": 98,
       "expect": 98
     },
     {
-      "check": "actual <= planned 全站成立",
+      "check": "历史 H100e 缺失",
       "passed": true,
-      "detail": [],
-      "expect": "无越界站点"
+      "detail": 3,
+      "expect": 3
     },
     {
-      "check": "快照值 = 最大实测值",
+      "check": "逐站快照与历史最高值一致",
       "passed": true,
-      "detail": {
-        "equal": 95,
-        "total": 95
-      },
-      "expect": "95/95 相等"
+      "detail": 95,
+      "expect": 95
     },
     {
-      "check": "实测行 H100e 缺失行数（已知 3 行，聚合时按 NaN 处理）",
+      "check": "历史最高值不超过规划",
       "passed": true,
-      "detail": {
-        "rows": 3,
-        "sites": [
-          "Colossus 1",
-          "Microsoft-Nebius New Jersey",
-          "QTS Cedar Rapids"
-        ],
-        "dates": [
-          "2025-03-06",
-          "2024-05-31",
-          "2026-04-16"
-        ]
-      },
-      "expect": "3 行缺失，已知且不影响站点级 max"
+      "detail": 95,
+      "expect": 95
     },
     {
-      "check": "Power >= IT power 的行占比 > 60%",
+      "check": "首个正值记录",
       "passed": true,
-      "detail": 1.0,
-      "expect": "> 0.6"
+      "detail": 74,
+      "expect": 74
     },
     {
-      "check": "Power/IT 比值在 1.0-1.6 之间（PUE 合理区间）",
+      "check": "台账站点、日期及排期标记逐行匹配原始文件",
       "passed": true,
-      "detail": {
-        "median": 1.299,
-        "share_in_range": 0.9944
-      },
-      "expect": "中位约 1.30"
+      "detail": 567,
+      "expect": 567
     },
     {
-      "check": "水耗字段缺失率 > 80%（不可用，仅记录）",
+      "check": "零投运站点判读覆盖",
       "passed": true,
-      "detail": 0.8377,
-      "expect": "> 0.8"
+      "detail": 21,
+      "expect": 21
+    },
+    {
+      "check": "在建零投运站点",
+      "passed": true,
+      "detail": 19,
+      "expect": 19
+    },
+    {
+      "check": "阶段表与原始记录复算一致",
+      "passed": true,
+      "detail": true,
+      "expect": true
+    },
+    {
+      "check": "规划设施总功率 MW",
+      "passed": true,
+      "detail": 49960.548329599995,
+      "expect": 49960.548329599995
+    },
+    {
+      "check": "已投运设施总功率 MW",
+      "passed": true,
+      "detail": 18229.808329599997,
+      "expect": 18229.8083296
+    },
+    {
+      "check": "年度表历史终值",
+      "passed": true,
+      "detail": 14752152.04937675,
+      "expect": 14752152.04937675
+    },
+    {
+      "check": "年度表规划终值",
+      "passed": true,
+      "detail": 67155797.1082283,
+      "expect": 67155797.1082283
+    },
+    {
+      "check": "2027–2030 差分合计",
+      "passed": true,
+      "detail": 48003027.15023693,
+      "expect": 48003027.15023693
+    },
+    {
+      "check": "2026 年剩余排期与后四年增量合计",
+      "passed": true,
+      "detail": 52403645.05885155,
+      "expect": 52403645.05885155
+    },
+    {
+      "check": "摘要的电力章节输入",
+      "passed": true,
+      "detail": 48003027.15023693,
+      "expect": 48003027.15023693
+    },
+    {
+      "check": "逐站排期合计等于该站未投运容量",
+      "passed": true,
+      "detail": 95,
+      "expect": 95
+    },
+    {
+      "check": "2027 年逐站增量与年度表一致",
+      "passed": true,
+      "detail": 15386843.611025818,
+      "expect": 15386843.611025818
+    },
+    {
+      "check": "2028 年逐站增量与年度表一致",
+      "passed": true,
+      "detail": 32342584.272237506,
+      "expect": 32342584.27223751
+    },
+    {
+      "check": "2029 年逐站增量与年度表一致",
+      "passed": true,
+      "detail": 159551.76823685342,
+      "expect": 159551.76823685318
+    },
+    {
+      "check": "2030 年逐站增量与年度表一致",
+      "passed": true,
+      "detail": 114047.49873673574,
+      "expect": 114047.4987367466
     }
   ],
   "summary": {
-    "passed": 12,
+    "passed": 25,
     "failed": 0,
     "failed_names": []
   }

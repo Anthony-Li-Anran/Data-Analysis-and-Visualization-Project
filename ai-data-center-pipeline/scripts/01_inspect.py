@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-00_inspect.py —— 数据表体检：在写任何清洗逻辑之前，先看清表长什么样。
+01_inspect.py —— 检查输入的字段、缺失值和样本行。
 
 用法:
-    python 00_inspect.py "路径\\到\\epoch_datacenters.csv"
-    python 00_inspect.py "D:\\data\\xxx.xlsx" --sheet 0
+    python scripts/01_inspect.py data/data_center_timelines.csv
 
 输出:
     - 文件编码 / 分隔符 / 行数
@@ -13,10 +12,13 @@
     - 抽 5 行完整样本
     - 列名猜测结果写盘 _schema_report.txt, 供后续脚本引用
 """
-from __future__ import print_function
-import io, os, sys, json, argparse
+import argparse
+import os
+import sys
 
 import pandas as pd
+
+from _paths import RESULTS
 
 ENC_TRY = ["utf-8", "utf-8-sig", "gb18030", "latin-1"]
 
@@ -87,7 +89,7 @@ def main():
     ap.add_argument("path")
     ap.add_argument("--sheet", default=0)
     ap.add_argument("--rows", type=int, default=5)
-    ap.add_argument("--out", default=None, help="报告输出目录, 默认脚本同级 reports/")
+    ap.add_argument("--out", default=RESULTS / "reports", help="报告输出目录")
     a = ap.parse_args()
 
     df = load(a.path, a.sheet)
@@ -123,12 +125,9 @@ def main():
             out.append("  %-40s %d" % (str(k)[:40], v))
 
     text = "\n".join(out)
-    dst_dir = a.out or os.path.normpath(os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "data", "reports"))
-    if not os.path.isdir(dst_dir):
-        os.makedirs(dst_dir)
-    dst = os.path.join(dst_dir, "_schema_report.txt")
-    with io.open(dst, "w", encoding="utf-8") as f:
+    os.makedirs(a.out, exist_ok=True)
+    dst = os.path.join(a.out, "_schema_report.txt")
+    with open(dst, "w", encoding="utf-8") as f:
         f.write(text)
     sys.stdout.write(text + "\n\n[已写入] " + dst + "\n")
 
