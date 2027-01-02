@@ -2,8 +2,40 @@
 % 负责人：全组分别补全
 \section{可复现代码与审计文件索引}
 \label{app:repro}
-% TODO
+% 第 3 节，冯君豪
+\paragraph{数据中心产能管线}
+从仓库根目录依次运行以下命令。脚本读取模块内 \texttt{data/} 下的两张 Epoch AI 冻结表和施工分组表，将结果表与插图分别写入 \texttt{results/} 和 \texttt{figures/}。
+{\small
+\begin{verbatim}
+cd ai-data-center-pipeline
+python -m pip install -r requirements.txt
+python scripts/02_metrics.py
+python scripts/03_charts.py
+python scripts/04_stages.py
+python scripts/06_audit.py
+python -m unittest discover -s scripts -p "test_*.py"
+\end{verbatim}
+}
+
+\noindent\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  结果文件 & 第~\ref{sec:pipeline} 节复算方法 \\
+  \midrule
+  \texttt{definition\_sensitivity.csv} & 对照全部 95 站与已投运 74 站的分母和兑现率。 \\
+  \texttt{stage\_counts\_refined.csv} & 核对表~\ref{tab:stage} 的站数、容量份额和观察跨度。 \\
+  \texttt{annual.csv} & 汇总 2027--2030 年的 \texttt{add\_committed\_h100e}，得 48,003,027 H100e，供电测算取 4,800 万。 \\
+  \texttt{schedule\_by\_site.csv} & 在建站点的 \texttt{add\_2028} 合计除以全列合计，得 76.6\%。 \\
+  \texttt{caliber\_comparison.csv} & 对照算力、IT 功率和设施总功率的规划倍数。 \\
+  \bottomrule
+\end{tabularx}
+% TODO：其余模块
 
 \section{六维审查记录与 AI 协作披露}
 \label{app:ai_disclosure}
-% TODO（依据教学大纲学术诚实要求，标注 AI 协作内容、工具、提示词与人工复核记录）
+% 第 3 节，冯君豪
+\paragraph{数据中心产能管线}
+按站名和日期匹配 \texttt{row\_audit.csv} 与时间线，核对 469 条历史记录和 98 条排期。历史容量缺失的 3 行保留日期与施工描述，取最大值时跳过缺值。95 站的历史最高值均与快照相符。输入文件指纹和检查结果见 \texttt{audit.json}。
+
+图~\ref{fig:gap} 以实线和虚线区分历史与排期。兑现率按不同站点范围复算，观察间隔只描述记录跨度。施工阶段的依据见 \texttt{state\_audit.csv}。例如，乌兰察布 Envision 园区的末条记录为 4 号楼土地平整，较早的记录已提及 1 号楼调试。若将该园区从前期改列为在建，在建站点的规划份额由 54.0\% 变为 54.3\%。
+
+% TODO：其余模块
